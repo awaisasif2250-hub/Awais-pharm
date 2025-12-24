@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drug Classy By Awais</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="loginPage" class="page">
+        <h1>Drug Classy By Awais</h1>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <select id="userType">
+            <option value="Student">Student</option>
+            <option value="Admin">Admin</option>
+        </select>
+        <button id="loginBtn">Login</button>
+        <p id="loginError" class="error"></p>
+    </div>
+
+    <div id="mainPage" class="page" style="display:none;">
+        <input type="text" id="searchBar" placeholder="Search drugs or classes">
+        <div id="drugList"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+}
+.page { max-width: 600px; margin: auto; }
+input, select, button { display: block; width: 100%; margin: 10px 0; padding: 10px; }
+.accordion { cursor: pointer; padding: 10px; background: #eee; margin-top: 5px; border: 1px solid #ccc; }
+.panel { display: none; padding: 10px; border-left: 2px solid #ccc; }
+.error { color: red; }
+const loginBtn = document.getElementById("loginBtn");
+const username = document.getElementById("username");
+const password = document.getElementById("password");
+const userType = document.getElementById("userType");
+const loginPage = document.getElementById("loginPage");
+const mainPage = document.getElementById("mainPage");
+const loginError = document.getElementById("loginError");
+const drugList = document.getElementById("drugList");
+const searchBar = document.getElementById("searchBar");
+
+// High-yield drug data
+const drugData = {
+    "Antibiotics": {
+        "Penicillins": ["Penicillin G","Amoxicillin","Ampicillin"],
+        "Cephalosporins": ["Cefazolin","Ceftriaxone"],
+        "Aminoglycosides": ["Gentamicin","Amikacin"],
+        "Macrolides": ["Erythromycin","Azithromycin"],
+        "Tetracyclines": ["Doxycycline"],
+        "Fluoroquinolones": ["Ciprofloxacin","Levofloxacin"],
+        "Glycopeptides": ["Vancomycin"]
+    },
+    "Antivirals": {
+        "NRTIs": ["Zidovudine","Lamivudine"],
+        "NNRTIs": ["Efavirenz"],
+        "Protease inhibitors": ["Ritonavir","Lopinavir"],
+        "Integrase inhibitors": ["Raltegravir"],
+        "Anti-Herpes": ["Acyclovir","Valacyclovir"]
+    }
+    // Add remaining classes similarly...
+};
+
+// Login functionality
+loginBtn.onclick = () => {
+    const user = username.value;
+    const pass = password.value;
+    const type = userType.value;
+
+    if ((type === "Student" && user === "student" && pass === "1234") ||
+        (type === "Admin" && user === "admin" && pass === "admin123")) {
+        loginPage.style.display = "none";
+        mainPage.style.display = "block";
+        displayDrugs(drugData);
+    } else {
+        loginError.textContent = "Invalid credentials!";
+    }
+};
+
+// Display expandable drug list
+function displayDrugs(data) {
+    drugList.innerHTML = "";
+    for (const [cls, subclasses] of Object.entries(data)) {
+        const classDiv = document.createElement("div");
+        const classBtn = document.createElement("div");
+        classBtn.textContent = cls;
+        classBtn.className = "accordion";
+        classDiv.appendChild(classBtn);
+
+        const panel = document.createElement("div");
+        panel.className = "panel";
+
+        for (const [sub, drugs] of Object.entries(subclasses)) {
+            const subDiv = document.createElement("div");
+            subDiv.innerHTML = `<strong>${sub}:</strong> ${drugs.join(", ")}`;
+            panel.appendChild(subDiv);
+        }
+
+        classBtn.onclick = () => { panel.style.display = panel.style.display === "block" ? "none" : "block"; }
+        classDiv.appendChild(panel);
+        drugList.appendChild(classDiv);
+    }
+}
+
+// Search functionality
+searchBar.addEventListener("input", () => {
+    const query = searchBar.value.toLowerCase();
+    const filtered = {};
+    for (const [cls, subclasses] of Object.entries(drugData)) {
+        const filteredSub = {};
+        for (const [sub, drugs] of Object.entries(subclasses)) {
+            const matchedDrugs = drugs.filter(d => d.toLowerCase().includes(query));
+            if (sub.toLowerCase().includes(query) || matchedDrugs.length > 0) {
+                filteredSub[sub] = matchedDrugs.length > 0 ? matchedDrugs : drugs;
+            }
+        }
+        if (cls.toLowerCase().includes(query) || Object.keys(filteredSub).length > 0) {
+            filtered[cls] = filteredSub;
+        }
+    }
+    displayDrugs(filtered);
+});
